@@ -8,6 +8,8 @@ import "./update-notice.css";
 import "./settings-extra.css";
 import "./mobile-dashboard.css";
 import "./kiosk-fit.css";
+import "./workspace-v2.css";
+import Workspace from "./Workspace";
 import UpdateNotice from "./UpdateNotice";
 import SettingsShortcut from "./SettingsShortcut";
 import MobileDashboardNav from "./MobileDashboardNav";
@@ -45,10 +47,7 @@ export default function RootLayout({ children }) {
         <link rel="manifest" href="/manifest.webmanifest?v=3" />
       </head>
       <body>
-        {children}
-        <SettingsShortcut />
-        <MobileDashboardNav />
-        <CompanyArchiveManager />
+        <Workspace>{children}</Workspace>
         <UpdateNotice />
       </body>
     </html>
