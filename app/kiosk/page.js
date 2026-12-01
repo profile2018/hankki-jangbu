@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import ScanCamera from "./ScanCamera";
 import KioskFit from "./KioskFit";
+import {mealTypeAtScan} from "./mealTypeAtScan";
 import { createClient } from "../../lib/supabase/client";
 
 function KioskClock() {
@@ -47,7 +48,7 @@ export default function KioskPage(){
  const wakeStatusText=!keepScreenOn?"화면 유지 꺼짐":wakeStatus==="active"?"화면 유지 작동 중":wakeStatus==="unsupported"?"이 브라우저에서는 지원하지 않습니다":wakeStatus==="blocked"?"화면 유지 요청 실패 · 태블릿 설정을 확인하세요":wakeStatus==="inactive"?"대기 중 · 화면 복귀 시 재요청":"화면 유지 연결 중";
 
  async function identify(e){e?.preventDefault();if(authLock.current)return;setMessage("");if(!restaurantId)return setMessage("식당 연결 정보가 없습니다. 사장님께 문의해 주세요.");if(!/^\d{4}$/.test(pin))return setMessage("업체번호 4자리를 입력해 주세요.");authLock.current=true;setBusy(true);setScanToken("");const s=createClient();const{data,error}=await s.rpc("kiosk_identify_company",{p_restaurant_id:restaurantId,p_pin:pin});const row=Array.isArray(data)?data[0]:data;if(error||!row){setCompany(null);setPin("");setMessage("등록된 업체를 찾을 수 없습니다. 업체번호를 다시 확인해 주세요.");}else{setCompany(row);setMealType("lunch");setHeadcount(1);setHeadcountBuffer("");}setBusy(false);authLock.current=false;}
- async function identifyScan(token){if(authLock.current||company||done||adminOpen||!restaurantId||! /^[0-9a-f]{32}$/.test(token))return;authLock.current=true;setBusy(true);setMessage("");try{const{data,error}=await createClient().rpc("kiosk_identify_company_by_scan",{p_restaurant_id:restaurantId,p_scan_token:token});const row=Array.isArray(data)?data[0]:data;if(error||!row){setMessage("등록된 업체 인증 코드를 찾을 수 없습니다.");return;}setScanToken(token);setPin("");setCompany(row);setMealType("lunch");setHeadcount(1);setHeadcountBuffer("");}catch{setMessage("코드 인증 연결에 실패했습니다.");}finally{setBusy(false);authLock.current=false;}}
+ async function identifyScan(token){if(authLock.current||company||done||adminOpen||!restaurantId||! /^[0-9a-f]{32}$/.test(token))return;const scannedMealType=mealTypeAtScan();authLock.current=true;setBusy(true);setMessage("");try{const{data,error}=await createClient().rpc("kiosk_identify_company_by_scan",{p_restaurant_id:restaurantId,p_scan_token:token});const row=Array.isArray(data)?data[0]:data;if(error||!row){setMessage("등록된 업체 인증 코드를 찾을 수 없습니다.");return;}setScanToken(token);setPin("");setCompany(row);setMealType(scannedMealType);setHeadcount(1);setHeadcountBuffer("");}catch{setMessage("코드 인증 연결에 실패했습니다.");}finally{setBusy(false);authLock.current=false;}}
  function pressPinNumber(n){if(busy)return;setMessage("");setPin(c=>c.length>=4?c:`${c}${n}`)} function backspacePin(){if(!busy)setPin(c=>c.slice(0,-1))} function clearPin(){if(!busy)setPin("")}
  function pressHeadcountNumber(n){if(busy)return;setMessage("");setHeadcountBuffer(prev=>{const next=(prev+String(n)).slice(0,3);const value=Math.min(999,Number(next||0));setHeadcount(value);return next;});}
  function clearHeadcount(){if(busy)return;setHeadcountBuffer("");setHeadcount(1);}
