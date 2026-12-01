@@ -7,6 +7,7 @@ import "./kiosk-company-v143.css";
 import "./update-notice.css";
 import "./settings-extra.css";
 import "./mobile-dashboard.css";
+import "./kiosk-fit.css";
 import UpdateNotice from "./UpdateNotice";
 import SettingsShortcut from "./SettingsShortcut";
 import MobileDashboardNav from "./MobileDashboardNav";
